@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stabilizer Pro | Auto-Swap & Points Farming Terminal</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Ethers.js v6 Library CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Casa De<span class="brand-highlight">Alpha</span></span>
+        <span class="brand-subtitle">Auto-Swap & Points Farming Terminal</span>
+      </div>
+    </div>
+
+    <div class="nav-status">
+      <!-- Network Badge -->
+      <div class="status-badge network-badge" id="networkBadge">
+        <span class="status-dot green" id="networkDot"></span>
+        <span id="networkName">Sepolia Testnet</span>
+      </div>
+
+      <!-- Wallet Pill -->
+      <div class="status-badge wallet-badge">
+        <i class="fa-solid fa-wallet"></i>
+        <span id="walletAddress">0x...</span>
+      </div>
+
+      <!-- Engine Active Status Badge -->
+      <div class="status-badge engine-status idle" id="engineStatusBadge">
+        <span class="status-dot" id="engineDot"></span>
+        <span id="engineStatusText">IDLE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-container">
+
+    <!-- Top Stats Cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon cyan">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Total Swaps Executed</span>
+          <span class="stat-value" id="statSwaps">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon emerald">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Total Swapped Volume</span>
+          <span class="stat-value" id="statVolume">$0.00</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="fa-solid fa-gas-pump"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Est. Gas Fees Spent</span>
+          <span class="stat-value" id="statGas">0.0000 ETH</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon gold">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Stabilizer Router</span>
+          <span class="stat-value small-text" id="statRouter">0xFa641...2A78D</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid (Left: Control Panel, Right: Live Logs & Feed) -->
+    <div class="workspace-grid">
+
+      <!-- Left Column: Bot Control Station & Config -->
+      <div class="control-column">
+
+        <!-- Wallet Balance Overview Card -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-coins"></i> Wallet Token Balances</h3>
+            <button class="btn-icon" id="btnRefreshBalances" title="Refresh Balances">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+          <div class="balances-grid">
+            <div class="balance-pill">
+              <span class="token-name usdc">USDC</span>
+              <span class="token-amount" id="balUSDC">0.00</span>
+            </div>
+            <div class="balance-pill">
+              <span class="token-name usdt">USDT</span>
+              <span class="token-amount" id="balUSDT">0.00</span>
+            </div>
+            <div class="balance-pill">
+              <span class="token-name usdz">USDZ</span>
+              <span class="token-amount" id="balUSDZ">0.00</span>
+            </div>
+            <div class="balance-pill">
+              <span class="token-name pyusd">PYUSD</span>
+              <span class="token-amount" id="balPYUSD">0.00</span>
+            </div>
+            <div class="balance-pill eth-pill">
+              <span class="token-name eth">ETH</span>
+              <span class="token-amount" id="balETH">0.0000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engine Signing Mode & Control Station -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-sliders"></i> Engine Control Station</h3>
+          </div>
+
+          <!-- Signing Engine Type (Hands-Free vs Browser Wallet) -->
+          <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label><i class="fa-solid fa-gears"></i> Execution Engine Type</label>
+            <div class="signing-toggle-group">
+              <button class="signing-toggle-btn active" id="btnModeHandsFree">
+                <i class="fa-solid fa-robot"></i> 🤖 Hands-Free Engine (Zero Popups)
+              </button>
+              <button class="signing-toggle-btn" id="btnModeBrowserWallet">
+                <i class="fa-solid fa-wallet"></i> 🦊 Browser Extension (MetaMask/Rabby)
+              </button>
+            </div>
+            <small class="help-text" id="engineHelpText">✨ Hands-Free Engine runs 100% automatically in background with
+              ZERO wallet popups.</small>
+          </div>
+
+          <!-- Mode Selector Tabs -->
+          <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="pingpong">
+              <i class="fa-solid fa-repeat"></i>
+              <div class="tab-title">Ping-Pong (Max)</div>
+              <div class="tab-desc">Auto multi-token 99.9% rotate</div>
+            </button>
+
+            <button class="mode-tab" data-mode="loop">
+              <i class="fa-solid fa-infinity"></i>
+              <div class="tab-title">Random Loop</div>
+              <div class="tab-desc">Continuous range volume</div>
+            </button>
+
+            <button class="mode-tab" data-mode="single">
+              <i class="fa-solid fa-paper-plane"></i>
+              <div class="tab-title">Single Swap</div>
+              <div class="tab-desc">One-off manual trade</div>
+            </button>
+          </div>
+
+          <!-- Mode Specific Form Inputs -->
+          <div class="form-section">
+
+            <!-- Interval Setting -->
+            <div class="form-group" id="groupInterval">
+              <label for="inputInterval"><i class="fa-solid fa-clock"></i> Swap Interval (Seconds)</label>
+              <div class="input-with-suffix">
+                <input type="number" id="inputInterval" value="30" min="5" max="3600" />
+                <span class="suffix">sec</span>
+              </div>
+              <small class="help-text">Time delay between consecutive swaps (default: 30s)</small>
+            </div>
+
+            <!-- Token Pair Selector -->
+            <div class="form-row" id="groupTokens">
+              <div class="form-group half">
+                <label for="selectFromToken">From Token</label>
+                <select id="selectFromToken" class="custom-select">
+                  <option value="USDC">USDC</option>
+                  <option value="USDT" selected>USDT</option>
+                  <option value="USDZ">USDZ</option>
+                  <option value="PYUSD">PYUSD</option>
+                </select>
+              </div>
+
+              <div class="form-group half">
+                <label for="selectToToken">To Token</label>
+                <select id="selectToToken" class="custom-select">
+                  <option value="USDC" selected>USDC</option>
+                  <option value="USDT">USDT</option>
+                  <option value="USDZ">USDZ</option>
+                  <option value="PYUSD">PYUSD</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Min / Max Amount Inputs (Loop / Single Mode) -->
+            <div class="form-row hidden" id="groupAmounts">
+              <div class="form-group half" id="groupMinAmt">
+                <label for="inputMinAmount">Min Amount</label>
+                <input type="number" id="inputMinAmount" value="1.0" step="0.1" />
+              </div>
+
+              <div class="form-group half" id="groupMaxAmt">
+                <label for="inputMaxAmount">Max Amount</label>
+                <input type="number" id="inputMaxAmount" value="5.0" step="0.1" />
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button class="btn btn-primary btn-large" id="btnStartBot">
+              <i class="fa-solid fa-play"></i> START AUTO-SWAP ENGINE
+            </button>
+
+            <button class="btn btn-danger btn-large hidden" id="btnStopBot">
+              <i class="fa-solid fa-stop"></i> STOP ENGINE
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Credentials & Configuration Settings -->
+        <div class="card glass-card">
+          <div class="card-header collapsible" id="toggleConfigHeader">
+            <h3><i class="fa-solid fa-key"></i> Wallet & Credentials (.env)</h3>
+            <i class="fa-solid fa-chevron-down" id="chevronConfig"></i>
+          </div>
+          <div class="card-body hidden" id="configBody">
+            <div class="form-group">
+              <label for="inputPrivateKey">Wallet Private Key</label>
+              <input type="password" id="inputPrivateKey" placeholder="Paste Sepolia Private Key..." />
+            </div>
+
+            <div class="form-group">
+              <label for="inputRpcUrl">Sepolia RPC Endpoint</label>
+              <input type="text" id="inputRpcUrl" placeholder="https://ethereum-sepolia-rpc.publicnode.com" />
+            </div>
+
+            <button class="btn btn-secondary btn-full" id="btnSaveConfig">
+              <i class="fa-solid fa-floppy-disk"></i> Save Settings to .env
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Live Terminal Console & Transactions -->
+      <div class="display-column">
+
+        <!-- Live Terminal Logs Console -->
+        <div class="card glass-card log-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-terminal"></i> Live Terminal Logs</h3>
+            <div class="console-actions">
+              <label class="auto-scroll-label">
+                <input type="checkbox" id="chkAutoScroll" checked /> Auto-scroll
+              </label>
+              <button class="btn-icon" id="btnClearLogs" title="Clear Console">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="terminal-box" id="terminalBox">
+            <div class="log-line info">
+              <span class="timestamp">[INIT]</span>
+              <span class="message">Stabilizer Pro Terminal Ready. Click "START ENGINE" for 100% Hands-Free
+                Auto-Swapping.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction Feed -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-receipt"></i> Recent Executed Transactions</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Pair</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Explorer</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <tr class="empty-row">
+                  <td colspan="5">No transactions executed in this session yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
